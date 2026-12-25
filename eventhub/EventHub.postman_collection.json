@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "EventHub",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Create event (3 seats)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/events/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"PyCon India 2027\",\n  \"venue\": \"NIMHANS Convention Centre, Bangalore\",\n  \"date\": \"2027-09-20\",\n  \"total_seats\": 3,\n  \"available_seats\": 3,\n  \"status\": \"upcoming\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('event_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Reserve 2 seats (201)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservations/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event\": {{event_id}},\n  \"attendee_name\": \"Priya Sharma\",\n  \"attendee_email\": \"priya@example.com\",\n  \"seats_reserved\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('reservation_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Overbook (400)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservations/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event\": {{event_id}},\n  \"attendee_name\": \"Priya Sharma\",\n  \"attendee_email\": \"priya@example.com\",\n  \"seats_reserved\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Cancel reservation (200)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/api/reservations/{{reservation_id}}/cancel/"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "event_id",
+      "value": "1"
+    },
+    {
+      "key": "reservation_id",
+      "value": "1"
+    }
+  ]
+}

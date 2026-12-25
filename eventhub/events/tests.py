@@ -81,3 +81,8 @@ class EventHubTests(APITestCase):
         self.assertEqual(len(self.client.get(f'/api/reservations/?event_id={self.event.id}').data), 1)
         self.assertEqual(len(self.client.get('/api/reservations/?event_id=999').data), 0)
         self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_invalid_event_id_filter_returns_400(self):
+        for value in ('abc', '1.5', '99999999999999999999999'):
+            response = self.client.get(f'/api/reservations/?event_id={value}')
+            self.assertEqual(response.status_code, 400)

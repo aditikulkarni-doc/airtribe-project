@@ -1,5 +1,6 @@
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from .models import Event, Reservation
@@ -27,6 +28,12 @@ class ReservationViewSet(viewsets.ModelViewSet):
         queryset = Reservation.objects.all()
         event_id = self.request.query_params.get('event_id')
         if event_id:
+            try:
+                event_id = int(event_id)
+                if abs(event_id) >= 2 ** 63:  # larger than a database id can be
+                    raise ValueError
+            except ValueError:
+                raise ValidationError({'event_id': 'Must be a valid event id.'})
             queryset = queryset.filter(event_id=event_id)
         return queryset
 

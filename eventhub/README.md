@@ -32,7 +32,7 @@ The API is served at `http://127.0.0.1:8000/api/`. Run the tests with `python ma
 
 | Method | URL | What it does |
 |---|---|---|
-| GET | `/api/reservations/` | List reservations, newest first. Optional filter: `?event_id=1` |
+| GET | `/api/reservations/` | List reservations, newest first. Optional filter: `?event_id=1` (an invalid id returns `400`) |
 | POST | `/api/reservations/` | Reserve seats (deducts them from the event) |
 | GET | `/api/reservations/{id}/` | Get one reservation |
 | PUT / PATCH | `/api/reservations/{id}/` | Edit attendee name or email. The event and seat count cannot be changed |
@@ -73,6 +73,24 @@ A reservation is rejected with `400` if it asks for fewer than 1 seat or more se
 
 ## A design decision
 
-**Seat availability is stored on the event and changed only through reservation actions.** `available_seats` is deducted in `ReservationSerializer.create()`, in the same place the reservation is written, and returned on cancel or delete. To keep that number accurate, an existing reservation's event and seat count cannot be edited; the attendee cancels and reserves again.
+**Seat availability is stored on the event and updated automatically by reservation actions.** `available_seats` is deducted in `ReservationSerializer.create()`, in the same place the reservation is written, and returned on cancel or delete. To keep that number accurate, an existing reservation's event and seat count cannot be edited; the attendee cancels and reserves again. An organiser can still correct `available_seats` directly by updating the event, but it can never exceed `total_seats`.
 
 **Known limitation:** the check and the deduction are not locked, so two simultaneous requests for the last seat could both succeed. A production system would wrap them in `transaction.atomic()` and lock the event row with `select_for_update()` on a database that supports row locks, such as PostgreSQL.
+
+## Screenshots
+
+These were taken in the browser using Django REST Framework's built-in API pages, with an event that has 3 seats.
+
+**Successful reservation (201 Created)**
+
+![Reservation created](screenshots/1_reservation_201_created.png)
+
+**Overbooking failure (400 Bad Request)**
+
+![Overbooking rejected](screenshots/2_overbooking_400_bad_request.png)
+
+**Successful cancellation (200 OK)**
+
+![Reservation cancelled](screenshots/3_cancellation_200_ok.png)
+
+To repeat these requests in Postman, import `EventHub.postman_collection.json` and send the four requests in order while the server is running.
